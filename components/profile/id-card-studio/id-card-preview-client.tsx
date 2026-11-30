@@ -36,6 +36,7 @@ type IdCardApiResponse = {
 };
 
 const rankAliases: Array<{ match: RegExp; rank: RankTier }> = [
+  { match: /honorary/i, rank: "Honorary Member" },
   { match: /fellow/i, rank: "Fellow" },
   { match: /executive/i, rank: "Executive Member" },
   { match: /associate/i, rank: "Associate Member" },

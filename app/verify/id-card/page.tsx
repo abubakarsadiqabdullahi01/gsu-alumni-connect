@@ -1,4 +1,5 @@
 import { Badge } from "@/components/ui/badge";
+import { isHonoraryMember } from "@/lib/id-card-security";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   readVerificationParams,
@@ -111,7 +112,10 @@ export default async function VerifyIdCardPage({ searchParams }: VerifyPageProps
             <p><strong>Full Name:</strong> {details?.fullName ?? "Not Available"}</p>
             <p><strong>Discipline:</strong> {details?.discipline ?? "Not Available"}</p>
             <p><strong>State of Origin:</strong> {details?.stateOfOrigin ?? "Not Available"}</p>
-            <p><strong>Year of Graduation:</strong> {details?.graduationYear ?? "Not Available"}</p>
+            <p>
+              <strong>{details && isHonoraryMember(details.alumniNumber) ? "Member Since" : "Year of Graduation"}:</strong>{" "}
+              {details?.graduationYear ?? "Not Available"}
+            </p>
             <p><strong>Gender:</strong> {details?.gender ?? "Unknown"}</p>
             <p><strong>Issued:</strong> {formatDate(verification.issuedAt)}</p>
             <p><strong>Card Expires:</strong> {formatDate(verification.expiresAt)}</p>

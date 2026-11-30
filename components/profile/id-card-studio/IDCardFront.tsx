@@ -166,7 +166,7 @@ export function IDCardFront({ data, showMarks = false }: IDCardFrontProps) {
             accent
           />
           <DetailField
-            label={F.graduationYear.label}
+            label={data.rank === "Honorary Member" ? "MEMBER SINCE" : F.graduationYear.label}
             value={data.graduationYear}
             x={F.graduationYear.x}
             y={F.graduationYear.y}

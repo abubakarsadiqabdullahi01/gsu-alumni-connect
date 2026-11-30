@@ -4,7 +4,8 @@ export type RankTier =
   | "Full Member"
   | "Associate Member"
   | "Executive Member"
-  | "Student Member";
+  | "Student Member"
+  | "Honorary Member";
 
 export const CARD_WIDTH = 1011;
 export const CARD_HEIGHT = 635;
@@ -16,6 +17,7 @@ export const RANK_STYLES: Record<RankTier, { bg: string; text: string; border: s
   "Full Member": { bg: "#1a5c3a", text: "#fff", border: "#81c784", label: "FULL MEMBER" },
   "Associate Member": { bg: "#0a9396", text: "#fff", border: "#4dd0e1", label: "ASSOCIATE MEMBER" },
   "Student Member": { bg: "#455a64", text: "#fff", border: "#90a4ae", label: "STUDENT MEMBER" },
+  "Honorary Member": { bg: "#7a5a12", text: "#fff8e1", border: "#e6c766", label: "HONORARY MEMBER" },
 };
 
 export const cardVectors = {
