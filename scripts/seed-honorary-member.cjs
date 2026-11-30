@@ -28,6 +28,11 @@ const MEMBER = {
   departmentName: "Honorary Member", // prints as DISCIPLINE on the ID card
 };
 
+// Random per run, e.g. GSU-1A2B3C4D5E6F; never stored in the repo.
+function oneTimePassword() {
+  return "GSU-" + randomBytes(6).toString("hex").toUpperCase();
+}
+
 // Same format as lib/password.ts: <hex scrypt-64>.<hex salt>
 function hashPassword(password) {
   const salt = randomBytes(16).toString("hex");
@@ -46,7 +51,7 @@ async function main() {
   const pool = new Pool({ connectionString, ssl: isLocal ? false : { rejectUnauthorized: false } });
   const db = await pool.connect();
 
-  const password = `GSU-${randomBytes(6).toString("hex").toUpperCase()}`;
+  const password = oneTimePassword();
   const userId = randomUUID();
   const graduateId = randomUUID();
 
