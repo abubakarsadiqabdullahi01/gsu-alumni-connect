@@ -505,7 +505,7 @@ export function IDCardPreviewPage({ data }: IDCardPreviewPageProps) {
                       { label: "Full Name", value: data.fullName },
                       { label: "Membership Number", value: data.alumniNo, mono: true },
                       { label: "Discipline", value: data.discipline },
-                      { label: "Year of Graduation", value: data.graduationYear },
+                      { label: data.rank === "Honorary Member" ? "Member Since" : "Year of Graduation", value: data.graduationYear },
                       { label: "State of Origin", value: data.stateOfOrigin },
                       { label: "Gender", value: data.gender },
                       { label: "Serial Number", value: data.serialNumber, mono: true },

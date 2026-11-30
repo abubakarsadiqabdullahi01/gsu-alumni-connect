@@ -1,5 +1,8 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 
+/** Honorary members are seeded by the Secretariat on HM-series numbers; they have no graduation record. */
+export const isHonoraryMember = (registrationNo: string) => /^HM\d+$/i.test(registrationNo.trim());
+
 export type IdCardVerificationPayload = {
   fullName: string;
   alumniNumber: string;

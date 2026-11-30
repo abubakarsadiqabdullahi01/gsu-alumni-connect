@@ -1,7 +1,7 @@
 import "server-only";
 
 import { prisma } from "@/lib/db";
-import { verifyCardSignature, verifyVerificationQuery } from "@/lib/id-card-security";
+import { isHonoraryMember, verifyCardSignature, verifyVerificationQuery } from "@/lib/id-card-security";
 
 /**
  * Resolving a scanned ID card, shared by the public page and the public API.
@@ -92,6 +92,7 @@ export async function resolveCardVerification(
           graduationYear: true,
           departmentName: true,
           sex: true,
+          createdAt: true,
         },
       },
     },
@@ -129,7 +130,9 @@ export async function resolveCardVerification(
       alumniNumber: graduate.registrationNo,
       fullName: graduate.fullName,
       stateOfOrigin: graduate.stateOfOrigin ?? "Not Provided",
-      graduationYear: graduate.graduationYear ?? "Not Provided",
+      graduationYear: isHonoraryMember(graduate.registrationNo)
+        ? String(graduate.createdAt.getFullYear())
+        : graduate.graduationYear ?? "Not Provided",
       discipline: graduate.departmentName ?? "Not Provided",
       gender: graduate.sex === "F" ? "Female" : graduate.sex === "M" ? "Male" : "Unknown",
     },

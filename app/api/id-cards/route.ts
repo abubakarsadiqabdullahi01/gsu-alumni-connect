@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/db";
-import { signCardId, signIdCardPayload } from "@/lib/id-card-security";
+import { isHonoraryMember, signCardId, signIdCardPayload } from "@/lib/id-card-security";
 import { methodFor, promptFor } from "@/lib/activation";
 
 const FRONT_TEMPLATE_URL = "/images/id-card-template/Front-ID.png";
@@ -233,16 +233,18 @@ export async function GET(request: NextRequest) {
     const refusal = cardRefusal(graduate);
     if (refusal) return refusal;
 
+    const honorary = isHonoraryMember(graduate.registrationNo);
     const payload = idCardPayloadSchema.parse({
       fullName: graduate.fullName,
       alumniNumber: graduate.registrationNo,
       stateOfOrigin: graduate.stateOfOrigin ?? "Not Provided",
       imageUrl: graduate.user.image ?? DEFAULT_PHOTO_URL,
       signatureUrl: graduate.signatureUrl ?? DEFAULT_SIGNATURE_URL,
-      graduationYear: graduate.graduationYear ?? "Not Provided",
+      // Honorary members show the year they were admitted, under "Member Since".
+      graduationYear: honorary ? String(graduate.createdAt.getFullYear()) : graduate.graduationYear ?? "Not Provided",
       discipline: graduate.departmentName ?? graduate.courseCode ?? "Not Provided",
       gender: mapSexToGender(graduate.sex),
-      rank: formatDegreeClass(graduate.degreeClass),
+      rank: honorary ? "Honorary Member" : formatDegreeClass(graduate.degreeClass),
     });
 
     const card = await getOrIssueCard(graduate.id, payload);
