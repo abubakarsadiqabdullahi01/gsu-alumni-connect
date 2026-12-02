@@ -8,8 +8,11 @@ import { createHmac, timingSafeEqual } from "node:crypto";
  * its own it would let anyone who can guess a registration number claim that
  * graduate's account. So a correct default password no longer opens a
  * session: the graduate must also give something the university record holds
- * and the registration number does not reveal — their CGPA, or, where the
- * record has none, their surname.
+ * and the registration number does not reveal: their surname.
+ *
+ * This used to be the CGPA wherever the record had one, but most graduates
+ * never knew theirs to two decimals and got stuck on it. "cgpa" stays in the
+ * type because older activations are recorded with it.
  */
 
 export type VerificationMethod = "cgpa" | "surname";
@@ -31,21 +34,6 @@ export const LIMITS = {
 
 // ── Matching ────────────────────────────────────────────────────────────────
 
-/**
- * True when `input` is the stored CGPA, allowing for how people type it:
- * "3.5", "3.50", " 3.50 ", "3,50" and "3.500" all match 3.50. A third
- * significant decimal is refused rather than rounded, so 3.499 never matches
- * 3.50.
- */
-export function cgpaMatches(input: string, stored: { toString(): string } | null | undefined): boolean {
-  if (stored == null) return false;
-  const cleaned = input.trim().replace(",", ".");
-  if (!/^\d+(\.\d{1,2}0*)?$/.test(cleaned)) return false;
-  const given = Math.round(Number(cleaned) * 100);
-  const expected = Math.round(Number(stored.toString()) * 100);
-  return Number.isFinite(given) && Number.isFinite(expected) && given === expected;
-}
-
 /** Case, spaces, hyphens, apostrophes and accents are not what makes a name. */
 function normaliseName(value: string): string {
   return value
@@ -56,22 +44,28 @@ function normaliseName(value: string): string {
 }
 
 /**
- * The surname as the university recorded it. 6,850 of the 6,891 records
- * without a CGPA carry it in its own column; for the rest, the graduation
- * sheets write the surname first in the full name.
+ * The surname as the university recorded it: its own column where the sheet
+ * had one (6,893 records), otherwise the first word of the full name.
  */
 export function recordedSurname(graduate: { surname: string | null; fullName: string }): string {
   return graduate.surname?.trim() || graduate.fullName.trim().split(/\s+/)[0] || "";
 }
 
+/**
+ * Where the record has a surname column, only that surname counts. Without one
+ * (every CGPA-era sheet) the full name's word order is not certain, so the
+ * first or the last word is accepted.
+ */
 export function surnameMatches(input: string, graduate: { surname: string | null; fullName: string }): boolean {
   const given = normaliseName(input);
-  const expected = normaliseName(recordedSurname(graduate));
-  return given.length > 0 && given === expected;
+  if (!given) return false;
+  const words = graduate.fullName.trim().split(/\s+/);
+  const accepted = graduate.surname?.trim() ? [recordedSurname(graduate)] : [words[0], words[words.length - 1]];
+  return accepted.some((name) => normaliseName(name ?? "") === given);
 }
 
-export function methodFor(graduate: { cgpa: unknown }): VerificationMethod {
-  return graduate.cgpa != null ? "cgpa" : "surname";
+export function methodFor(): VerificationMethod {
+  return "surname";
 }
 
 // ── Activation token ────────────────────────────────────────────────────────

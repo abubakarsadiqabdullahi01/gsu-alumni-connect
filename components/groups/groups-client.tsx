@@ -74,6 +74,8 @@ export function GroupsClient() {
   const [error, setError] = useState("");
   const [query, setQuery] = useState("");
   const [typeFilter, setTypeFilter] = useState<"ALL" | GroupItem["type"]>("ALL");
+  const [tab, setTab] = useState("joined");
+  const searching = query.trim() !== "" || typeFilter !== "ALL";
 
   const load = async () => {
     setError("");
@@ -297,7 +299,7 @@ export function GroupsClient() {
           </Alert>
         )}
 
-        <Tabs defaultValue="joined" className="space-y-5">
+        <Tabs value={tab} onValueChange={setTab} className="space-y-5">
           <TabsList className="grid h-auto w-full grid-cols-2 gap-1 rounded-xl bg-muted/70 p-1">
             <TabsTrigger
               value="joined"
@@ -325,7 +327,23 @@ export function GroupsClient() {
             {loading ? (
               <Card><CardContent className="p-6 text-sm text-muted-foreground">Loading groups...</CardContent></Card>
             ) : filtered.joined.length === 0 ? (
-              <Card><CardContent className="p-6 text-sm text-muted-foreground">You have not joined any groups yet.</CardContent></Card>
+              <Card>
+                <CardContent className="p-6 text-sm text-muted-foreground">
+                  {searching ? "None of your groups match your search." : "You have not joined any groups yet."}
+                  {searching && filtered.discover.length > 0 && (
+                    <>
+                      {" "}
+                      <button
+                        type="button"
+                        className="font-medium text-primary underline-offset-4 hover:underline"
+                        onClick={() => setTab("discover")}
+                      >
+                        See {filtered.discover.length} in Discover
+                      </button>
+                    </>
+                  )}
+                </CardContent>
+              </Card>
             ) : (
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {filtered.joined.map((group, idx) => renderGroupCard(group, idx))}
@@ -337,7 +355,11 @@ export function GroupsClient() {
             {loading ? (
               <Card><CardContent className="p-6 text-sm text-muted-foreground">Loading groups...</CardContent></Card>
             ) : filtered.discover.length === 0 ? (
-              <Card><CardContent className="p-6 text-sm text-muted-foreground">No new groups to discover right now.</CardContent></Card>
+              <Card>
+                <CardContent className="p-6 text-sm text-muted-foreground">
+                  {searching ? "No other groups match your search." : "No new groups to discover right now."}
+                </CardContent>
+              </Card>
             ) : (
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {filtered.discover.map((group, idx) => renderGroupCard(group, idx))}

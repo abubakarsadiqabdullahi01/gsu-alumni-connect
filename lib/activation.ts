@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/db";
-import { LIMITS, cgpaMatches, methodFor, surnameMatches, type VerificationMethod } from "@/lib/activation-rules";
+import { LIMITS, methodFor, surnameMatches, type VerificationMethod } from "@/lib/activation-rules";
 
 /**
  * The stateful half of the activation check: the security log, the limits
@@ -174,7 +174,7 @@ export async function attemptVerification(input: {
 }): Promise<VerificationOutcome> {
   const { graduate, userId, ip, userAgent } = input;
   const identifier = graduate.registrationNo;
-  const method = methodFor(graduate);
+  const method = methodFor();
   const log = { identifier, userId, ip, userAgent };
   const limit = LIMITS.activationFailuresPerIdentifier;
 
@@ -210,7 +210,7 @@ export async function attemptVerification(input: {
       }
 
       const answer = input.answer ?? "";
-      const correct = method === "cgpa" ? cgpaMatches(answer, graduate.cgpa) : surnameMatches(answer, graduate);
+      const correct = surnameMatches(answer, graduate);
 
       if (!correct) {
         const count = lock.failures + 1;

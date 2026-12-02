@@ -8,7 +8,6 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 
 import {
-  cgpaMatches,
   surnameMatches,
   recordedSurname,
   methodFor,
@@ -20,23 +19,6 @@ import {
 // Read at call time, so setting it after the import is enough.
 process.env.BETTER_AUTH_SECRET = "test-secret-for-activation-tokens";
 
-test("CGPA: accepts the formats people type", () => {
-  for (const typed of ["3.5", "3.50", " 3.50 ", "3,50", "3.500"]) {
-    assert.equal(cgpaMatches(typed, "3.50"), true, typed);
-  }
-  assert.equal(cgpaMatches("4", "4.00"), true);
-});
-
-test("CGPA: refuses near misses and junk", () => {
-  assert.equal(cgpaMatches("3.49", "3.50"), false);
-  assert.equal(cgpaMatches("3.499", "3.50"), false, "a third significant decimal is refused, not rounded up");
-  assert.equal(cgpaMatches("3.51", "3.50"), false);
-  assert.equal(cgpaMatches("", "3.50"), false);
-  assert.equal(cgpaMatches("three", "3.50"), false);
-  assert.equal(cgpaMatches("3.5.0", "3.50"), false);
-  assert.equal(cgpaMatches("3.50", null), false, "no CGPA on record can never match");
-});
-
 test("surname: ignores case, spaces, hyphens and apostrophes", () => {
   const graduate = { surname: "Abdul-Kareem", fullName: "ABDUL-KAREEM MUSA" };
   for (const typed of ["abdul-kareem", "ABDULKAREEM", "Abdul Kareem", " abdul kareem ", "Abdul'Kareem", "Abdul’Kareem"]) {
@@ -46,17 +28,23 @@ test("surname: ignores case, spaces, hyphens and apostrophes", () => {
   assert.equal(surnameMatches("", graduate), false);
 });
 
-test("surname: falls back to the first word of the full name", () => {
-  // 41 records without a CGPA have no surname column; the sheets write surname first.
+test("surname: without a surname column, the first or last word of the full name", () => {
+  // CGPA-era sheets carry one full name and its word order is not certain.
   const graduate = { surname: null, fullName: "ABDULLAHI ABUBAKAR SADIQ" };
   assert.equal(recordedSurname(graduate), "ABDULLAHI");
   assert.equal(surnameMatches("abdullahi", graduate), true);
-  assert.equal(surnameMatches("Sadiq", graduate), false);
+  assert.equal(surnameMatches("Sadiq", graduate), true);
+  assert.equal(surnameMatches("Abubakar", graduate), false, "a middle name is not accepted");
+  assert.equal(surnameMatches("", graduate), false);
+  assert.equal(surnameMatches("   ", graduate), false);
 });
 
-test("method: CGPA when the record has one, surname otherwise", () => {
-  assert.equal(methodFor({ cgpa: "3.50" }), "cgpa");
-  assert.equal(methodFor({ cgpa: null }), "surname");
+test("surname: a single-word full name", () => {
+  assert.equal(surnameMatches("musa", { surname: null, fullName: "MUSA" }), true);
+});
+
+test("method: always surname, whatever the record holds", () => {
+  assert.equal(methodFor(), "surname");
 });
 
 test("activation token: round-trips for its user", () => {

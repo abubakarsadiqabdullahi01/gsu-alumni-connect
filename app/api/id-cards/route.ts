@@ -178,7 +178,7 @@ function cardRefusal(graduate: {
     );
   }
   if (!graduate.activationVerifiedAt) {
-    const method = methodFor(graduate);
+    const method = methodFor();
     return NextResponse.json(
       {
         error: "Confirm your identity once to receive your ID card.",

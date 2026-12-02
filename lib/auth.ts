@@ -123,7 +123,7 @@ const registrationSignInPlugin = {
             select: { cgpa: true },
           });
           if (graduate) {
-            const method = methodFor(graduate);
+            const method = methodFor();
             await recordAuthEvent("ACTIVATION_REQUIRED", { identifier, userId: user.id, ip, userAgent, reason: method });
             return ctx.json({
               status: "verification_required" as const,
