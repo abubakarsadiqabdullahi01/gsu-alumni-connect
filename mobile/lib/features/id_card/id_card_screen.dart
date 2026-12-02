@@ -566,7 +566,8 @@ class _CardFront extends StatelessWidget {
           accent: true,
         ),
         _DetailField(
-          label: 'YEAR OF GRADUATION',
+          // Honorary members (HM numbers) have no graduation; the API sends the year admitted.
+          label: card.rank == 'Honorary Member' ? 'MEMBER SINCE' : 'YEAR OF GRADUATION',
           value: card.graduationYear,
           left: 700,
           baseline: 382,
