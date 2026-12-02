@@ -125,7 +125,7 @@ export async function GET(req: NextRequest) {
         name: group.name,
         type: group.type,
         membersCount: group._count.members,
-        href: `/groups/${group.id}`,
+        href: `/groups/${group.id}/posts`, // there is no /groups/[id] page
       })),
       jobs: jobs.map((job) => ({
         id: job.id,
