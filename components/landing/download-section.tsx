@@ -5,22 +5,17 @@ import Image from "next/image";
 import Link from "next/link";
 import QRCode from "react-qr-code";
 import {
-  Download,
   IdCard,
   Users,
   Briefcase,
   MessageCircle,
   MapPin,
+  Play,
   ShieldCheck,
-  Smartphone,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { FadeIn } from "@/components/landing/motion-wrapper";
-import {
-  ANDROID_APP,
-  buildAndroidDownloadUrl,
-  isAndroidAppAvailable,
-} from "@/lib/app-download";
+import { ANDROID_APP, buildAndroidDownloadUrl } from "@/lib/app-download";
 
 const appScreens = [
   { icon: IdCard, label: "Digital ID card", meta: "Verified" },
@@ -35,12 +30,12 @@ const noopSubscribe = () => () => {};
 
 const installSteps = [
   {
-    title: "Tap download",
-    body: "The APK saves straight to your Downloads folder.",
+    title: "Open Google Play",
+    body: "Tap the button above, or search “GSU Alumni Connect” in the Play Store.",
   },
   {
-    title: "Open the file",
-    body: "Android asks permission to install from your browser — allow it once.",
+    title: "Install",
+    body: "It’s free, and Google Play keeps it up to date for you.",
   },
   {
     title: "Sign in",
@@ -49,8 +44,6 @@ const installSteps = [
 ];
 
 export function DownloadSection() {
-  const available = isAndroidAppAvailable();
-
   // The QR code needs an absolute URL. Render the configured site URL on the
   // server, then read the origin the visitor actually reached us on — which is
   // what their phone has to be able to resolve. An origin never changes while
@@ -60,12 +53,6 @@ export function DownloadSection() {
     () => window.location.origin,
     () => CONFIGURED_ORIGIN
   );
-
-  const metaBits = [
-    `Version ${ANDROID_APP.version}`,
-    ANDROID_APP.sizeLabel,
-    `Android ${ANDROID_APP.minAndroidVersion}+`,
-  ].filter(Boolean);
 
   return (
     <section
@@ -117,73 +104,58 @@ export function DownloadSection() {
             <FadeIn direction="left" delay={0.1}>
               <div className="mb-10 flex flex-col gap-6 sm:flex-row sm:items-center">
                 <div>
-                  {available ? (
-                    <Button
-                      asChild
-                      size="lg"
-                      className="group h-14 gap-3 rounded-xl px-7 shadow-lg shadow-primary/20"
-                    >
-                      <a href={ANDROID_APP.downloadPath}>
-                        <Download className="size-5 transition-transform group-hover:translate-y-0.5" />
-                        <span className="flex flex-col items-start leading-tight">
-                          <span className="text-[10px] font-medium tracking-wider uppercase opacity-75">
-                            Download for
-                          </span>
-                          <span className="text-sm font-bold">Android</span>
+                  <Button
+                    asChild
+                    size="lg"
+                    className="group h-14 gap-3 rounded-xl px-7 shadow-lg shadow-primary/20"
+                  >
+                    <a href={ANDROID_APP.playStoreUrl} target="_blank" rel="noopener noreferrer">
+                      <Play className="size-5 fill-current" />
+                      <span className="flex flex-col items-start leading-tight">
+                        <span className="text-[10px] font-medium tracking-wider uppercase opacity-75">
+                          Get it on
                         </span>
-                      </a>
-                    </Button>
-                  ) : (
-                    <Button size="lg" disabled className="h-14 gap-3 rounded-xl px-7">
-                      <Smartphone className="size-5" />
-                      <span className="text-sm font-bold">
-                        Android build coming soon
+                        <span className="text-sm font-bold">Google Play</span>
                       </span>
-                    </Button>
-                  )}
+                    </a>
+                  </Button>
 
                   <p className="mt-3 text-xs text-muted-foreground">
-                    {available
-                      ? metaBits.join(" · ")
-                      : "Use the web app in any phone browser in the meantime."}
+                    Free · Android {ANDROID_APP.minAndroidVersion}+ · Available in Nigeria for now
                   </p>
-                  {available && (
-                    <p className="mt-4 max-w-sm rounded-xl border border-primary/20 bg-primary/5 px-4 py-3 text-[13px] leading-relaxed text-foreground/80">
-                      <strong className="text-foreground">Using the app for the first time?</strong>{" "}
-                      Activate your account here on the website first: <Link href="/login" className="text-primary underline underline-offset-2">sign in</Link>{" "}
-                      with your registration number and starting password, then confirm your details. If the app
-                      keeps returning you to the login screen, download the latest version (1.0.0) above.
-                    </p>
-                  )}
+                  <p className="mt-4 max-w-sm rounded-xl border border-primary/20 bg-primary/5 px-4 py-3 text-[13px] leading-relaxed text-foreground/80">
+                    <strong className="text-foreground">Using the app for the first time?</strong>{" "}
+                    Activate your account here on the website first: <Link href="/login" className="text-primary underline underline-offset-2">sign in</Link>{" "}
+                    with your registration number and starting password, then confirm your surname. If the app
+                    keeps returning you to the login screen, update it from Google Play.
+                  </p>
                 </div>
 
                 {/* Scan-to-install, for anyone reading this on a desktop */}
-                {available && (
-                  <div className="hidden items-center gap-3 rounded-2xl border border-border/60 bg-background p-3 shadow-sm sm:flex">
-                    <div className="size-[76px] rounded-lg bg-white p-1.5">
-                      {siteOrigin ? (
-                        <QRCode
-                          value={buildAndroidDownloadUrl(siteOrigin)}
-                          size={64}
-                          level="M"
-                          bgColor="#ffffff"
-                          fgColor="#1a5c3a"
-                          className="h-full w-full"
-                        />
-                      ) : (
-                        <div className="h-full w-full animate-pulse rounded bg-muted" />
-                      )}
-                    </div>
-                    <div className="max-w-[130px]">
-                      <p className="text-[13px] font-semibold text-foreground">
-                        Scan to install
-                      </p>
-                      <p className="text-[11px] leading-snug text-muted-foreground">
-                        Point your phone camera here
-                      </p>
-                    </div>
+                <div className="hidden items-center gap-3 rounded-2xl border border-border/60 bg-background p-3 shadow-sm sm:flex">
+                  <div className="size-[76px] rounded-lg bg-white p-1.5">
+                    {siteOrigin ? (
+                      <QRCode
+                        value={buildAndroidDownloadUrl(siteOrigin)}
+                        size={64}
+                        level="M"
+                        bgColor="#ffffff"
+                        fgColor="#1a5c3a"
+                        className="h-full w-full"
+                      />
+                    ) : (
+                      <div className="h-full w-full animate-pulse rounded bg-muted" />
+                    )}
                   </div>
-                )}
+                  <div className="max-w-[130px]">
+                    <p className="text-[13px] font-semibold text-foreground">
+                      Scan to install
+                    </p>
+                    <p className="text-[11px] leading-snug text-muted-foreground">
+                      Point your phone camera here
+                    </p>
+                  </div>
+                </div>
               </div>
             </FadeIn>
 

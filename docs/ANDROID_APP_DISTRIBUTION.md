@@ -1,5 +1,12 @@
 # Handing the Android app out from the landing page
 
+> **Superseded on 2026-12-09.** The app is on Google Play
+> (`com.gsualumni.connect`, Nigeria only for now). The landing page button, the
+> QR code and `/api/download/android` all go to the Play Store listing, set in
+> `lib/app-download.ts`. The `NEXT_PUBLIC_ANDROID_APK_*` variables are no longer
+> read. New versions ship through Play Console; the APK workflow below only
+> matters for sideloaded test builds.
+
 The landing page carries a **Mobile App** section (`#download`) with a download
 button, a scan-to-install QR code and the three install steps. Everything it
 shows comes from one environment variable, so publishing a new build is a file
